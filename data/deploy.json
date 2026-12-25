@@ -1,0 +1,54 @@
+{
+ "url": "https://casadama1745-dot.github.io/Jangnal/",
+ "at": "2026-12-25T16:08+09:00",
+ "pages": [
+  {
+   "kind": "홈",
+   "path": "",
+   "status": 200
+  },
+  {
+   "kind": "날짜",
+   "path": "day/2026-12-25/",
+   "status": 200
+  },
+  {
+   "kind": "고을",
+   "path": "town/gangjin/",
+   "status": 200
+  },
+  {
+   "kind": "약속장",
+   "path": "meet/gangjin-daceb6/",
+   "status": 200
+  },
+  {
+   "kind": "이름",
+   "path": "e/해운대/",
+   "status": 200
+  },
+  {
+   "kind": "질문",
+   "path": "q/accommodations-best-pool-villa/",
+   "status": 200
+  },
+  {
+   "kind": "분류",
+   "path": "c/events/",
+   "status": 200
+  },
+  {
+   "kind": "안 불린 고을",
+   "path": "unnamed/",
+   "status": 200
+  },
+  {
+   "kind": "세는 법",
+   "path": "method/",
+   "status": 200
+  }
+ ],
+ "wrong": [],
+ "robots": "https://casadama1745-dot.github.io/robots.txt 없음(404), 막지 않음",
+ "sitemap": 1680
+}
