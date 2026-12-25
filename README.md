@@ -1,5 +1,14 @@
 # 가는 날이 장날
 
+> **빠른 안내**
+>
+> - **무엇:** AI 여섯이 이번 주에 한 번도 안 부른 고을 가운데, 그날 5일장이 서는 곳을 하루 한 장씩 보여 주는 일력 웹사이트
+> - **실행 방법:** `pip install -r requirements.txt` → `python fetch.py --sample`(키 없이 견본) 또는 환경변수 `GENRANK_API_KEY`를 넣고 `python fetch.py`(실제 데이터) → `python -m http.server 8000 --directory docs` → http://localhost:8000 · 시험은 `python test.py`
+> - **쓴 GenRank.com API:** 기준 주소 `https://www.genrank.com/api/v2`, 경로 `GET /runs`, `GET /categories`, `GET /categories/{key}/questions`, `GET /questions/results`, `GET /regions`, `GET /entities/search`, `GET /entities/{id}`. 부르는 코드는 [`fetch.py`](fetch.py)와 [`jangnal/api.py`](jangnal/api.py)
+> - **GenRank.com 링크:** 첫 화면의 횟수(0번, 8번 …)를 누르면 그 숫자가 나온 GenRank.com 질문 화면이 열립니다. 고을·명소 화면에도 근거 질문 링크가 있습니다. 예: [“주말에 가볼 만한 곳 추천해 줘”](https://www.genrank.com/ko-kr/q/places-best-general)
+> - **휴대폰 화면:** 휴대폰 세로 화면을 기본으로 만들고 400·620·980px에서 배치를 넓힙니다([`static/style.css`](static/style.css)의 `@media`). 가로 360px에서 날짜, 고을, 장 이름, ‘이 장 보러 가기’ 단추가 밀어 올리지 않고 한 화면에 들어옵니다(실제로 잰 값은 아래 ‘휴대폰 첫 화면’)
+
+
 **AI 여섯이 갈 곳을 추천하면서 이번 주에 한 번도 안 부른 고을, 거기 서는 5일장을 하루 한 장씩 뜯어 보는 일력입니다.**
 
 AI가 무엇을 추천했는지 보여 주는 서비스는 많습니다. 이 일력은 거꾸로 AI가 **빠뜨린 곳**을 세고, 그 빈칸을 이번 주말 둘이 갈 곳으로 바꿉니다. 출처: [GenRank.com](https://www.genrank.com/ko-kr)
