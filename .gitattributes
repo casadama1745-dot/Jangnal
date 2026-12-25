@@ -1,0 +1,6 @@
+* text=auto eol=lf
+*.ics -text
+*.png binary
+*.woff2 binary
+*.ttf binary
+docs/** linguist-generated=true

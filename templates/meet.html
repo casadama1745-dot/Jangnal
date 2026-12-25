@@ -1,0 +1,98 @@
+{% extends "base.html" %}
+{% block kind %}meet{% endblock %}
+{% block notice %}{% endblock %}
+{% block ld %}
+<script type="application/ld+json">{{ {
+  "@context": "https://schema.org",
+  "@type": "WebPage",
+  "name": page.title,
+  "url": page.canonical or None,
+  "inLanguage": "ko",
+  "description": page.description,
+  "about": {"@type": "Place", "name": call, "address": m.address},
+  "isBasedOn": site.m.portal
+}|j }}</script>
+{% endblock %}
+{% block main %}
+{# 약속장. 장날마다 종이가 한 장씩 들어 있고 주소 끝의 날짜(#2026-12-26)로 그 장이 펼쳐진다. 스크립트가 없어도 달력에 넣고 다음 장날로 바꿀 수 있다.
+   스크립트가 있으면 시각과 만날 곳을 고르고, 반쪽을 보내고, 받은 사람이 '갈게요'나 '다음 장날'로 답한다 #}
+<div class="intro">
+  <h1 id="meet-title" tabindex="-1">둘이 {{ call }} 가기</h1>
+  <p id="meet-say">날과 시각을 정해 약속장을 보내세요. 받은 사람은 같은 장날을 달력에 넣거나, 어려우면 다음 장날로 되보낼 수 있습니다.</p>
+</div>
+<div class="promises" id="meet" data-state="make" data-id="{{ m.id }}" data-town="{{ t.id }}" data-label="{{ t.label }}" data-call="{{ call }}" data-days="{{ m.days|join(',') }}" data-address="{{ m.address }}" data-line="{{ line }}"{% if m.lat %} data-lat="{{ m.lat }}" data-lng="{{ m.lng }}"{% endif %} data-holidays="{{ holidays|join(' ') }}">
+  {% for d in days %}
+  <article class="slip ink-{{ ink(d) }}" id="{{ d }}" data-date="{{ d }}">
+    <div class="halves">
+      <p class="gone" aria-hidden="true"></p>
+      <p class="half left"><span>{{ d.month }}월</span><b>{{ d.day }}</b><span>{{ d|wd }}요일</span></p>
+      <p class="half right" aria-hidden="true"><span>{{ d.month }}월</span><b>{{ d.day }}</b><span>{{ d|wd }}요일</span></p>
+    </div>
+    <div class="slip-body">
+      <p class="slip-pen">오전 10시, 시장 입구에서</p>
+      <h2>{{ call }}</h2>
+      <p class="addr">{{ m.address|address }}</p>
+      <p class="slip-weather" role="status"></p>
+      <p class="acts static">
+        <a class="btn go" href="{{ site.google_meet(t, m, d) }}">이 장날을 달력에 넣기</a>
+        <a class="btn line" href="{{ site.map_link(t, m) }}">만날 곳 지도</a>
+      </p>
+      {% if not loop.last %}
+      <p class="static slip-next">이날이 어려우면 <a href="#{{ days[loop.index] }}">다음 장날 {{ days[loop.index]|md }} {{ days[loop.index]|wd }}요일로 제안하기</a></p>
+      {% endif %}
+    </div>
+  </article>
+  {% endfor %}
+
+  {# ── 만드는 사람: 오전 10시, 시장 입구로 이미 채워 두어 바로 보내도 된다 ── #}
+  <section class="step" id="make" hidden>
+    <p class="acts"><button class="btn go big" id="send" type="button">약속장 보내기</button></p>
+    <fieldset><legend>어느 장날</legend><ul class="coming" id="make-days"></ul></fieldset>
+    <fieldset><legend>몇 시에</legend>
+      <p class="opts">
+        {% for v, w in site.MEET_TIMES %}<label><input type="radio" name="t" value="{{ v }}"{{ " checked" if v == "1000" }}><span>{{ w }}</span></label>{% endfor %}
+      </p>
+    </fieldset>
+    <fieldset><legend>어디서</legend>
+      <p class="opts">
+        <label><input type="radio" name="p" value="gate" checked><span>시장 입구</span></label>
+        {% if m.parking %}<label><input type="radio" name="p" value="park"><span>시장 주차장</span></label>{% endif %}
+      </p>
+    </fieldset>
+  </section>
+
+  {# ── 받은 사람 ── #}
+  <section class="step" id="answer" hidden>
+    <p class="acts">
+      <button class="btn go big" id="yes" type="button">갈게요, 달력에 넣기</button>
+      <button class="btn line big" id="no" type="button">이날은 어려워요, 다음 장날 고르기</button>
+    </p>
+  </section>
+  <section class="step" id="again" hidden>
+    <fieldset><legend>다음 장날</legend><ul class="coming" id="again-days"></ul></fieldset>
+    <p class="acts"><button class="btn go big" id="propose" type="button">이 장날로 되보내기</button></p>
+  </section>
+
+  {# ── 보냈거나 정해진 뒤 ── #}
+  <section class="step" id="after" hidden>
+    <h2>내 달력에 넣기</h2>
+    <p class="acts">
+      <a class="btn go" id="to-google" href="{{ site.google_meet(t, m, days[0]) }}">구글 캘린더</a>
+      <button class="btn go" id="to-file" type="button">휴대폰 달력</button>
+      <button class="btn line big" id="reply" type="button" hidden>‘갈게요’ 답장 보내기</button>
+      <a class="btn line" id="to-map" href="{{ site.map_link(t, m) }}">만날 곳 지도</a>
+      <a class="btn line" id="to-road" href="{{ site.road_link(t, m) }}">길찾기</a>
+    </p>
+    <p class="small">대화방 안에서 연 화면이라 달력 파일이 안 열리면, 사파리나 크롬으로 이 주소를 다시 여세요.</p>
+    <p class="alone"><button class="link" id="edit" type="button" hidden>날짜나 시각을 바꿔 다시 보내기</button></p>
+  </section>
+  <p class="step by-hand" id="by-hand" hidden><label>복사가 막혀 있습니다. 이 주소를 옮겨 보내 주세요. <input type="text" readonly></label></p>
+
+  <section class="paper why">
+    <h2>왜 {{ t.label|josa("이에요/예요") }}?</h2>
+    <p>{{ line }} <a href="{{ root }}town/{{ t.id }}/">{{ t.label }} 장날과 걸을 길 보기</a></p>
+    <p class="small">{% if m.since %}{{ m.since }}년에 연 장입니다. {% endif %}{{ m.days|days }}마다 섭니다. {% if m.parking or m.toilet %}{{ "주차장" if m.parking }}{{ "과 " if m.parking and m.toilet }}{{ "화장실" if m.toilet }}이 있습니다. {% endif %}지도에 찍히는 곳은 공공데이터에 적힌 시장 주소입니다. 들어가는 곳이 여럿이면 가서 전화로 맞추세요. 명절이나 궂은 날에는 장이 쉬거나 날짜가 바뀔 수 있습니다.</p>
+    <p class="srcline">장날 출처: <a href="{{ site.m.portal }}">공공데이터포털 {{ site.m.source }}</a>, {{ site.m.as_of }} 기준 · AI가 부른 횟수: <a href="{{ GENRANK }}">GenRank.com</a> {{ wk }} 주 답변 원문을 이 사이트가 셈</p>
+  </section>
+</div>
+{% endblock %}

@@ -1,0 +1,50 @@
+{# 세어 보니 나온 것. 모든 숫자는 '이번 주에 한 번도 안 불린 고을 ○곳'을 바탕으로 말한다. 근거가 없는 항목은 아예 나오지 않는다.
+   첫 화면에는 brief로 앞의 몇 가지만 싣는다 #}
+{% set brief = brief|default(False) %}
+{% set zero = facts.zero|length %}
+<section class="paper facts" id="facts">
+  <h2>{{ tell.week_word }} 답변 {{ g.pool.answers|comma }}건을 세어 보니</h2>
+  {% if zero %}
+  <p class="fact"><b>시·군 {{ facts.total }}곳 가운데 <em>{{ zero }}곳</em>은 {{ tell.week_word }}에 한 번도 안 불렸습니다.</b>
+    AI {{ ai }}에게 <a href="{{ root }}q/">갈 곳을 묻는 말 {{ g.pool.read }}가지</a>를 물은 {{ wk }} 주의 답변에 이름이 없는 곳입니다.{% if facts.zero_with_market %} 그 가운데 {{ facts.zero_with_market|length }}곳에 5일장 {{ facts.zero_markets }}곳이 섭니다. <a href="{{ root }}unnamed/#list">어디인지 보기</a>{% endif %}</p>
+  {% else %}
+  <p class="fact"><b>{{ tell.week_word }}에는 시·군 {{ facts.total }}곳이 모두 한 번 이상 불렸습니다.</b> 그래서 가장 적게 불린 고을부터 보여 줍니다.</p>
+  {% endif %}
+  <p class="fact"><b>AI가 5일장을 말한 답은 {{ g.pool.answers|comma }}건 가운데 {% if facts.talk %}<em>{{ facts.talk }}건</em>{{ "뿐입니다" if facts.talk_rare else "입니다" }}{% else %}<em>한 건</em>도 없습니다{% endif %}.</b>
+    전국에 서는 5일장은 {{ facts.markets }}곳입니다.{% for q, who in facts.talk_by[:3] %} {{ p.src("q", q.slug, "“" ~ q.text ~ "”") }}에 {{ who|josa("이/가") }} 답할 때{{ "," if not loop.last }}{% endfor %}{% if facts.talk_by %} 말했습니다.{% endif %}</p>
+  {% if facts.month %}
+  <p class="fact"><b>그 {{ zero }}곳 가운데 <em>{{ facts.month|length }}곳</em>은 4주 내내 0번입니다.</b>
+    {% for t in facts.month %}<a href="{{ root }}town/{{ t }}/">{{ tell.label(t) }}</a>{{ ", " if not loop.last }}{% endfor %}. GenRank.com이 최근 4주 답변에서 뽑은 이름 {{ g.pool.recent_names|comma }}개에도 없습니다.{% if zero > facts.month|length %} 나머지 {{ zero - facts.month|length }}곳은 앞선 3주 사이에 나온 적이 있습니다.{% endif %}</p>
+  {% endif %}
+  {% for (word, n), ids in facts.hills[:1 if brief else 3] %}
+  <p class="fact"><b>{{ p.called_name(word) }}{{ "은" if site.has_tail(word) else "는" }} {{ n }}번 불렸는데, 거기 걸친 {% for t in ids[:3] %}<a href="{{ root }}town/{{ t }}/">{{ tell.label(t) }}</a>{{ ", " if not loop.last }}{% endfor %}{% if ids|length > 3 %} 등 {{ ids|length }}곳{% endif %}{{ "은" if ids|length > 3 or site.has_tail(tell.label(ids[-1])) else "는" }} 0번입니다.</b></p>
+  {% endfor %}
+  {% if facts.old_zero %}
+  {% set m = facts.old_zero[0] %}
+  <p class="fact"><b>문 연 지 100년 넘은 장 {{ facts.old }}곳 가운데 {{ facts.old_zero|length }}곳이 그 {{ zero }}곳에 있습니다.</b>
+    가장 오래된 곳은 {{ m.since }}년에 연 <a href="{{ root }}town/{{ m.town }}/">{{ site.market_name(towns[m.town], m) }}</a>입니다. (개설연도: 공공데이터 기준)</p>
+  {% endif %}
+  {% if not brief %}
+  {% if facts.ways %}
+  <p class="fact"><b>그 {{ zero }}곳 가운데 {{ facts.ways|length }}곳은 말을 바꿔 물으면 나옵니다.</b>
+    {% for t, e in facts.ways %}<a href="{{ root }}town/{{ t }}/">{{ tell.label(t) }}</a>{{ "은" if site.has_tail(tell.label(t)) else "는" }} {{ p.src("q", e.ask.slug, "“" ~ e.ask.text ~ "”") }}{{ ", " if not loop.last }}{% endfor %}. 위의 {{ g.pool.read }}가지에는 넣지 않은 질문입니다.</p>
+  {% endif %}
+  {% if facts.top and facts.top[0][1] %}
+  <p class="fact"><b>많이 불린 다섯 고을이 전체의 {{ facts.top_share }}%를 가져갔습니다.</b>
+    {% for t, n in facts.top %}<a href="{{ root }}town/{{ t }}/">{{ tell.label(t) }}</a>&nbsp;{{ n }}번{{ ", " if not loop.last }}{% endfor %}.</p>
+  {% endif %}
+  {% if facts.only_marks %}
+  <p class="fact"><b>불린 {{ facts.total - zero }}곳 가운데 {{ facts.only_marks|length }}곳은 명소 이름으로만 불렸습니다.</b>
+    {% for t in facts.only_marks[:4] %}{{ stat[t].marks.keys()|first }}(<a href="{{ root }}town/{{ t }}/">{{ tell.label(t) }}</a>){{ ", " if not loop.last }}{% endfor %}{{ " 등입니다." if facts.only_marks|length > 4 else "입니다." }}</p>
+  {% endif %}
+  {% if facts.by_ai|length > 1 and facts.by_ai[0][1] > facts.by_ai[-1][1] %}
+  <p class="fact"><b>같은 걸 물어도 {{ facts.by_ai[0][0]|josa("은/는") }} {{ facts.by_ai[0][1] }}곳, {{ facts.by_ai[-1][0]|josa("은/는") }} {{ facts.by_ai[-1][1] }}곳을 불렀습니다.</b>
+    AI마다 부른 고을 수입니다: {% for name, n in facts.by_ai %}{{ name }}&nbsp;{{ n }}{{ ", " if not loop.last }}{% endfor %}.{% if facts.by_all %} AI {{ ai }}이 모두 부른 고을은 {{ facts.by_all }}곳뿐입니다.{% endif %}</p>
+  {% endif %}
+  {% if facts.fresh %}
+  <p class="fact"><b>앞서 잰 주에는 없다가 {{ tell.week_word }}에 처음 불린 고을입니다.</b>
+    {% for t in facts.fresh %}<a href="{{ root }}town/{{ t }}/">{{ tell.label(t) }}</a>{{ ", " if not loop.last }}{% endfor %}.</p>
+  {% endif %}
+  {% endif %}
+  <p class="srcline">{{ wk }} 주 측정 · 출처 <a href="{{ GENRANK }}">GenRank.com</a> 답변 원문을 이 사이트가 셈 · <a href="{{ root }}method/">세는 법</a>{% if brief %} · <a href="{{ root }}unnamed/">더 세어 본 것</a>{% endif %}</p>
+</section>

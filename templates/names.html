@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block kind %}names-all{% endblock %}
+{% block main %}
+<article class="paper">
+  <h1>AI가 부른 이름 {{ site.names|length|comma }}개</h1>
+  <p class="lead">AI {{ ai }}이 {{ tell.week_word }} 답변에서 댄 명소와 브랜드 가운데 고을을 아는 것입니다. 누르면 어느 질문에서 불렸는지와, 그 고을에 서는 장이 나옵니다. 숫자는 이름이 나온 답변 수입니다.</p>
+  {% for sido, often, once in groups %}
+  <section>
+    <h2>{{ sido }}</h2>
+    {{ p.names(often, 60) }}
+    {% if once %}
+    <details class="rest"><summary>한 번 불린 이름 {{ once|length }}개</summary>
+    <ul class="called">{% for x, n in once %}<li><a href="{{ root }}e/{{ x.slug }}/">{{ x.name }}</a></li>{% endfor %}</ul>
+    </details>
+    {% endif %}
+  </section>
+  {% endfor %}
+  <p class="srcline">{{ wk }} 주 측정 · 출처 <a href="{{ GENRANK }}">GenRank.com</a> 답변에서 뽑힌 이름을 이 사이트가 셈 · <a href="{{ root }}method/">세는 법</a></p>
+</article>
+{% endblock %}

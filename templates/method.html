@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% block kind %}method{% endblock %}
+{% block main %}
+<article class="paper prose">
+  <h1>고을 이름을 이렇게 셌습니다</h1>
+  <p class="lead">금요일 밤, 주말에 어디 갈지 AI에 물으면 늘 나오는 도시가 또 나옵니다. 그 답에서 빠진 고을을 찾아 그날 서는 장으로 이어 주려고 만들었습니다. “안 나왔다”고 말하려면 어떻게 찾아봤는지부터 밝혀야 해서 이 화면을 둡니다.</p>
+
+  <h2>1. 갈 곳을 묻는 말만 고릅니다</h2>
+  <p><a href="{{ GENRANK }}">GenRank.com</a>은 AI {{ ai }}에게 매주 같은 질문을 던지고 답변 원문을 공개합니다. 그 질문 {{ g.pool.listed|comma }}개를 훑어 국내에서 갈 곳을 묻는 말 {{ g.pool.chosen }}개를 골랐습니다. “부산 맛집”처럼 지역이 이미 적힌 질문은 뺐습니다. 부산을 물었는데 영양이 안 나오는 건 당연하니까요. <a href="{{ root }}q/">고른 질문 모두 보기</a></p>
+
+  <p>AI {{ ai }}은 {% for m in tell.models %}{{ tell.model_name[m.id] }}{% if tell.model_name[m.id] not in m.name and m.name.isascii() and not m.id.startswith("serpapi/") %}({{ m.name }}){% endif %}{{ ", " if not loop.last }}{% endfor %}입니다.</p>
+
+  <h2>2. 답변 한 건을 한 번으로 셉니다</h2>
+  <p>{{ wk }} 주의 답변 {{ g.pool.answers|comma }}건을 읽었고, 그 가운데 {{ g.pool.answers_with_town|comma }}건에 시·군 이름이 있었습니다. 한 답변에 강릉이 다섯 번 나와도 1번입니다. 답 끝에 붙은 출처 글의 제목은 AI가 한 말이 아니라서 빼고 셉니다.{% if g.pool.no_answer %} AI가 답을 내지 않은 {{ g.pool.no_answer }}건은 뺐습니다.{% endif %}</p>
+
+  <h2>3. 이름이 다른 말에 숨는 일을 막습니다</h2>
+  <p>시·군 {{ site.goeul|length }}곳마다 규칙을 따로 두었습니다.</p>
+  <dl class="rules">
+    <div><dt>창<b>의성</b>, 확<b>장성</b>, 보<b>여주</b>다, <b>고양</b>이</dt><dd>의성·장성·여주·고양이 아닙니다. 앞뒤 글자를 보고 버립니다.</dd></div>
+    <div><dt><b>예산</b>에 맞게, <b>영양</b> 가득한, 코스를 <b>완주</b></dt><dd>흔한 말과 겹치는 고을은 ‘충남 예산’, ‘영양 자작나무숲’처럼 고을이 분명할 때만 셉니다. 애매한 것은 몇 건이었는지 고을 화면에 적습니다.</dd></div>
+    <div><dt>공주·부여·<b>예산</b></dt><dd>다른 고을과 나란히 적혀 있으면 고을로 봅니다.</dd></div>
+    <div><dt>부석사, 주왕산, 두물머리</dt><dd>고을 이름이 없어도 그 고을에만 있는 명소 {{ verified.names|comma }}개 가운데 하나가 나오면 부른 것으로 셉니다.</dd></div>
+    <div><dt>지리산, 설악산, 섬진강</dt><dd>여러 고을에 걸친 이름은 어느 고을도 부른 것으로 세지 않고, 몇 번 나왔는지만 따로 적습니다.</dd></div>
+    <div><dt>제주, 제주도</dt><dd>섬 전체를 부르는 말이기도 하지만 제주로 셉니다. 서귀포는 서귀포나 성산일출봉처럼 그쪽 이름이 나와야 셉니다.</dd></div>
+    <div><dt>서울 <b>안산</b> 자락길, <b>서울 랜드</b>마크</dt><dd>안산시도 과천 서울랜드도 아닙니다. 실제 답변을 읽으며 찾은 이런 말은 규칙표의 ‘빼기’에 적어 둡니다.</dd></div>
+  </dl>
+  <p>규칙이 잘 맞는지는 주소가 붙어 있어 어느 고을 글인지 아는 공공데이터 소개글로 재 봤습니다. 제 고을 이름이 적힌 글 1,629편 가운데 1,606편(98.6%)에서 그 고을을 찾아냈습니다. (2026년 12월에 잼. 놓친 글은 ‘오산천’처럼 이름이 다른 말에 붙은 경우가 많습니다)</p>
+
+  <h2>4. {{ "‘0번’과 ‘4주 내내 0번’" if tell.looked_back else "‘0번’의 뜻" }}</h2>
+  <dl class="rules">
+    <div><dt><b>0번</b> ({{ site.zero|length }}곳)</dt><dd>{{ wk }} 주의 답변 {{ g.pool.answers|comma }}건에 고을 이름도, 그 고을에만 있는 명소 이름도 없다는 뜻입니다. 화면의 횟수는 모두 이 한 주의 답변에서 센 것입니다.</dd></div>
+    {% if tell.looked_back %}<div><dt><b>4주 내내 0번</b> ({{ site.month|length }}곳)</dt><dd>0번인 고을 가운데, GenRank.com이 최근 4주 답변에서 뽑아 둔 이름 {{ g.pool.recent_names|comma }}개에도 없는 곳입니다. 나머지는 앞선 3주 사이에 한 번 이상 나왔습니다.</dd></div>{% endif %}
+    <div><dt>이렇게 물으면 나옴</dt><dd>0번인 고을은 GenRank.com에서 이름으로 한 번 더 찾아봅니다. 위에서 고르지 않은 다른 질문의 답에 나왔으면 그 질문을 그대로 적습니다.</dd></div>
+  </dl>
+  <p>AI가 그 고을을 모른다는 뜻도, 볼 것이 없다는 뜻도 아닙니다. 질문을 바꾸면 나올 수 있고, 다음 주에는 불릴 수도 있습니다. 명소 이름표에 없는 곳이 불렸다면 놓쳤을 수 있습니다.</p>
+  <h3>이런 주에는 이렇게 말합니다</h3>
+  <dl class="rules">
+    <div><dt>0번 고을이 너무 적은 주</dt><dd>권할 곳이 없는 장날이 생기므로, 적게 불린 고을까지 넓혀 권하고 몇 곳뿐인지와 몇 번까지 넓혔는지를 첫 화면에 적습니다.</dd></div>
+    <div><dt>셀 답변이 한 건도 없는 주</dt><dd>0번이라고 하지 않습니다. 고을을 권하지도 않습니다. 첫 화면에 ‘이번 주에는 셀 답변이 없습니다’와 마지막으로 센 주를 적고, 그날 서는 장만 보여 줍니다.</dd></div>
+    <div><dt>새 측정을 못 옮긴 주</dt><dd>까닭과 함께 언제 센 숫자인지 적습니다. 장날은 측정과 상관없이 그대로입니다.</dd></div>
+  </dl>
+  <p>이 숫자는 이 사이트가 답변 원문에서 직접 센 것으로, GenRank.com의 순위나 점수가 아닙니다.</p>
+
+  <h2>5. 장날</h2>
+  <p>장날 끝자리와 위치는 <a href="{{ site.m.portal }}">{{ site.m.source }}</a>({{ site.m.as_of }} 기준)에서 가져왔습니다. 끝자리가 2·7이면 2, 7, 12, 17, 22, 27일에 섭니다. 31일은 시장마다 달라서 다음 장날 계산과 달력 파일에서는 뺐습니다. 설과 추석 앞뒤, 눈비가 심한 날에는 바뀔 수 있습니다.</p>
+  <p>고을 사이 거리는 시장 위치로 잰 직선거리라 실제 찻길은 더 멉니다.</p>
+
+  <h2>6. 이번에 부른 GenRank.com API</h2>
+  <table class="calls">
+    <caption>{{ g.fetched_at[:10] }}에 {{ g.api.calls }}번 불렀습니다</caption>
+    <thead><tr><th scope="col">경로</th><th scope="col">무엇에</th><th scope="col">횟수</th></tr></thead>
+    <tbody>
+    {% set why = {"/runs": "끝난 측정 주 확인", "/categories": "분류 목록", "/categories/{key}/questions": "질문 목록", "/questions/results": "답변 원문", "/regions": "지역 화면 주소", "/entities/search": "안 불린 고을을 이름으로 찾기", "/entities/{id}": "그 이름이 불린 질문"} %}
+    {% for path, n in g.api.by_path.items() %}<tr><td><code>{{ path }}</code></td><td>{{ why.get(path, "") }}</td><td>{{ n }}</td></tr>{% endfor %}
+    </tbody>
+  </table>
+  <p>고른 질문 {{ g.pool.chosen }}개{{ "를 모두" if g.pool.read == g.pool.chosen else " 가운데 " ~ g.pool.read ~ "개를" }} 읽었습니다.{% if g.api.trouble %} 다 읽지 못한 까닭: {{ g.api.trouble|join(", ") }}.{% endif %}</p>
+  <p>응답은 저장해 두고 쓰며, 하루 한 번 새 측정이 끝났는지만 물어보고 끝났을 때만 다시 읽습니다. 측정 방법론은 {{ g.methodology_version or "표시 없음" }}판입니다.</p>
+  <p class="srcline">{{ wk }} 주 측정 · 출처 <a href="{{ GENRANK }}">GenRank.com</a></p>
+</article>
+{% endblock %}

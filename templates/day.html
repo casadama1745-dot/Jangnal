@@ -1,0 +1,122 @@
+{% extends "base.html" %}
+{% block kind %}day{{ " home" if home }}{% endblock %}
+{% block notice %}{% endblock %}
+{% block ld %}
+<script type="application/ld+json">{{ {
+  "@context": "https://schema.org",
+  "@type": "WebSite" if home else "WebPage",
+  "name": "가는 날이 장날" if home else page.title,
+  "url": page.canonical or None,
+  "inLanguage": "ko",
+  "description": page.description,
+  "isBasedOn": ["https://www.genrank.com", site.m.portal]
+}|j }}</script>
+{% endblock %}
+{% block main %}
+<div class="intro">
+  {% if home %}
+  <p class="kick">주말에 갈 곳을 물었더니 또 그 도시라면</p>
+  <h1>AI가 안 불러도, 장은 섭니다</h1>
+  <p>{% if site.empty %}오늘 전국에 서는 5일장을 하루 한 장씩 뜯어 보세요.{% else %}AI {{ ai }}이 {{ site.quiet_word }} 고을의 5일장을 하루 한 장씩 뜯어 보세요.{% endif %}</p>
+  {% else %}
+  <h1>{{ d|md }} {{ d|wd }}요일 장날</h1>
+  <p>장이 서는 고을 {{ rows|length }}곳.{% if not site.empty %} AI {{ ai }}이 {{ first_word }} 고을부터 보여 줍니다.{% endif %}</p>
+  {% endif %}
+</div>
+{% include "notice.html" %}
+<div class="desk" id="desk" data-first="{{ first }}" data-last="{{ last }}">
+  <section class="cal" aria-label="{{ d|md }} 일력">
+    <div class="bind"><i></i><span>가는 날이 장날</span><i></i></div>
+    <div class="stack" id="stack" style="--left: {{ (d.replace(month=12, day=31) - d).days }}">
+      <svg class="bits" viewBox="0 0 1000 18" preserveAspectRatio="none" aria-hidden="true"><path d="{{ torn_edge(d|string) }}"/></svg>
+      {{ p.sheet(d, pick, cycle, next, last) }}
+    </div>
+    <div class="ways">
+      <p class="promise" id="promise" hidden></p>
+      <p class="jump">
+        <a class="back" rel="prev"{% if prev < first %} hidden{% else %} href="{{ root }}day/{{ prev }}/"{% endif %}>어제 장</a>
+        <a data-jump="0" href="{{ root or './' }}">오늘</a>
+        <a data-jump="sat" href="{{ root }}day/{{ sat }}/">이번 토요일</a>
+        <a data-jump="sun" href="{{ root }}day/{{ sun }}/">이번 일요일</a>
+        <label class="pickday">날짜 고르기 <input type="date" id="when" min="{{ first }}" max="{{ last }}" value="{{ d }}"></label>
+      </p>
+      <p class="from"><label for="from">떠나는 곳</label>
+        <select id="from">
+          <option value="">고르면 가까운 고을부터</option>
+          <option value="here">지금 내 자리</option>
+          {% for name, spot in [("서울", "seoul"), ("인천", "incheon"), ("수원", "suwon"), ("춘천", "chuncheon"), ("강릉", "gangneung"), ("청주", "cheongju"), ("대전", "daejeon"), ("세종", "sejong"), ("전주", "jeonju"), ("광주", "gwangju"), ("목포", "mokpo"), ("여수", "yeosu"), ("대구", "daegu"), ("안동", "andong"), ("포항", "pohang"), ("울산", "ulsan"), ("부산", "busan"), ("창원", "changwon"), ("진주", "jinju"), ("제주", "jeju")] %}
+          {% if spot in site.center %}<option value="{{ site.center[spot]|join(',') }}">{{ name }}</option>{% endif %}
+          {% endfor %}
+        </select>
+      </p>
+      <p class="stuck" id="stuck" hidden></p>
+    </div>
+  </section>
+  <section class="ledger" id="ledger" aria-label="그날 장이 서는 고을">
+    <h2>{{ d.day }}일, 장 서는 고을 {{ rows|length }}곳</h2>
+    {% if site.empty %}
+    <p class="ledger-note">이번 주에는 셀 답변이 없어 AI가 부른 횟수를 적지 않았습니다. 오래된 장부터 적었습니다. 장날 출처: <a href="{{ site.m.portal }}">공공데이터포털 {{ site.m.source }}</a></p>
+    <ul class="rows">
+      {% for r in rows[:12] %}{{ p.row(r) }}{% endfor %}
+    </ul>
+    {% if rows|length > 12 %}
+    <details><summary>나머지 고을 {{ rows|length - 12 }}</summary>
+    <ul class="rows">
+      {% for r in rows[12:] %}{{ p.row(r) }}{% endfor %}
+    </ul>
+    </details>
+    {% endif %}
+    {% else %}
+    <p class="ledger-fact">{{ tell.week_word }} AI 답변 {{ g.pool.answers|comma }}건에서 전국 시·군 {{ site.goeul|length }}곳 가운데 {% if site.zero %}<a href="{{ root }}unnamed/">{{ site.zero|length }}곳</a>은 이름이 한 번도 안 나왔고, {% endif %}5일장 얘기는 {{ g.pool.market_talk }}건{{ "뿐이었습니다" if site.talk_rare else "이었습니다" }}.</p>
+    <p class="ledger-note">오른쪽 숫자는 AI {{ ai }}이 {{ wk }} 주에 <a href="{{ root }}q/">갈 곳을 묻는 말 {{ g.pool.read }}가지</a>에 답하면서 그 고을을 부른 횟수입니다. 누르면 근거가 되는 답변 원문이 열립니다. 출처: <a href="{{ GENRANK }}">GenRank.com</a></p>
+    {% for title, group in [(site.quiet_word_passive ~ " 고을", quiet_rows), ("가끔 불린 고을과 큰 도시", some_rows), ("자주 불린 고을", often_rows)] if group %}
+    {% if loop.first %}<h3>{{ title }} {{ group|length }}</h3>{% else %}<details><summary>{{ title }} {{ group|length }}</summary>{% endif %}
+    <ul class="rows{{ ' quiet' if loop.first and quiet_rows }}">
+      {% for r in group %}{{ p.row(r) }}{% endfor %}
+    </ul>
+    {% if not loop.first %}</details>{% endif %}
+    {% endfor %}
+    {% endif %}
+  </section>
+</div>
+{% if home %}
+<section class="duo" id="duo">
+  <div class="halves ink-{{ ink(d) }}" aria-hidden="true">
+    <p class="half left"><span>{{ d.month }}월</span><b>{{ d.day }}</b><span>{{ d|wd }}요일</span></p>
+    <p class="half right"><span>{{ d.month }}월</span><b>{{ d.day }}</b><span>{{ d|wd }}요일</span></p>
+  </div>
+  <div>
+    <h2>둘이 갈 때는 날짜를 반씩 나눠 가집니다</h2>
+    <ol>
+      <li><b>보내는 사람</b>이 장날과 시각, 만날 곳(시장 입구)이 적힌 약속장을 보냅니다.</li>
+      <li><b>받은 사람</b>은 갈 수 있으면 같은 장날을 달력에 넣고, 어려우면 다음 장날을 골라 되보냅니다.</li>
+      <li>둘 다 간다고 하면 두 반쪽이 맞고, 두 사람 일력에 동그라미가 쳐집니다.</li>
+    </ol>
+    <p class="acts"><a class="btn go" href="{{ root }}{{ pick.meet }}">{{ pick.label }} 장 약속장 만들기</a></p>
+  </div>
+</section>
+{% if not site.empty %}
+{% with brief = True %}{% include "facts.html" %}{% endwith %}
+<section class="paper bridge" id="names">
+  <h2>늘 나오는 이름 옆에도 장이 섭니다</h2>
+  <p class="lead">{{ tell.week_word }} AI가 자주 부른 명소와, 그 고을에 다음으로 서는 장입니다. 이름을 누르면 어느 질문에서 불렸는지 나옵니다.</p>
+  <ul class="rows">
+    {% for x in famous %}
+    <li class="row"><a class="row-name" href="{{ root }}e/{{ x.name.slug }}/">{{ x.name.name }}</a><span class="row-market"><a href="{{ root }}town/{{ x.id }}/?d={{ x.date }}">{{ site.market_name(towns[x.id], x.markets[0]) }}{% for m in x.markets[1:] %} · {{ m.name }}{% endfor %}</a></span><span class="row-more">AI가 {{ x.name.n }}번 부름{% if x.called == 0 %} <b class="tag">{{ x.label }} 이름은 0번</b>{% endif %}</span><span class="row-count">{{ x.date.month }}/{{ x.date.day }} {{ x.date|wd }}</span></li>
+    {% endfor %}
+  </ul>
+  <p class="srcline">{{ wk }} 주 측정 · 출처 <a href="{{ GENRANK }}">GenRank.com</a> · <a href="{{ root }}e/">불린 이름 {{ site.names|length|comma }}개 모두 보기</a></p>
+</section>
+<section class="paper wallnames">
+  <h2>안 불릴수록 진하게 적었습니다</h2>
+  <p class="lead">시·군 {{ facts.total }}곳의 이름입니다. 작은 숫자가 {{ tell.week_word }}에 AI가 부른 횟수입니다. 고향을 찾아 누르면 장날이 나옵니다.</p>
+  {{ p.wall() }}
+  <p class="srcline">{{ wk }} 주 측정 · 출처 <a href="{{ GENRANK }}">GenRank.com</a> 답변 원문을 이 사이트가 셈 · <a href="{{ root }}method/">세는 법</a></p>
+</section>
+{% endif %}
+<section class="cycles">
+  <h2>우리 고을 장은 며칠에 서나</h2>
+  <p class="cyclelinks">{% for k in CYCLES %}<a data-cycle="{{ k }}" href="{{ root }}cycle/{{ k }}/">{{ dates.days_text(CYCLES[k]|list) }}장</a>{% endfor %}</p>
+</section>
+{% endif %}
+{% endblock %}

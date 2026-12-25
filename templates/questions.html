@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block kind %}questions{% endblock %}
+{% block main %}
+<article class="paper">
+  <h1>AI {{ ai }}에게 갈 곳을 물은 말 {{ site.qs|length }}가지</h1>
+  <p class="lead">GenRank.com이 매주 AI {{ ai }}에게 똑같이 던지는 질문 가운데, 국내에서 갈 곳을 묻는 말만 골랐습니다. 지역이 이미 적힌 질문과 해외 질문은 뺐습니다.</p>
+  {% for name, key, qs in cats %}
+  <section>
+    <h2>{% if key %}<a href="{{ root }}c/{{ key }}/">{{ name }}</a>{% else %}{{ name }}{% endif %}</h2>
+    <ul class="plain">
+      {% for q in qs %}<li><a href="{{ root }}q/{{ q.slug }}/">“{{ q.text }}”</a> <span class="small">고을 {{ q.towns|length }}곳</span></li>{% endfor %}
+    </ul>
+    {% if key %}<p class="small">{{ p.src("c", key, "GenRank.com " ~ name ~ " 순위", "") }}</p>{% endif %}
+  </section>
+  {% endfor %}
+  <p class="srcline">{{ wk }} 주 측정 · 출처 <a href="{{ GENRANK }}">GenRank.com</a></p>
+</article>
+{% endblock %}

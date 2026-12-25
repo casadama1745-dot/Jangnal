@@ -1,0 +1,16 @@
+{
+  "name": "가는 날이 장날",
+  "short_name": "장날",
+  "description": "AI 여섯이 안 부른 고을의 5일장을 하루 한 장씩",
+  "lang": "ko",
+  "start_url": "../",
+  "scope": "../",
+  "display": "standalone",
+  "background_color": "#ecbc3c",
+  "theme_color": "#181611",
+  "icons": [
+    { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml" },
+    { "src": "icon-180.png", "sizes": "180x180", "type": "image/png" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}

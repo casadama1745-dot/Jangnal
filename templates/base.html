@@ -1,0 +1,67 @@
+{% import "parts.html" as p with context %}
+<!doctype html>
+<html lang="ko" data-root="{{ root }}" data-week="{{ week }}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>{{ page.title }}</title>
+<meta name="description" content="{{ page.description }}">
+{% if page.canonical and page.index %}
+<link rel="canonical" href="{{ page.canonical }}">
+<meta property="og:url" content="{{ page.canonical }}">
+{% endif %}
+<meta name="robots" content="{{ "index, follow, max-image-preview:large" if page.index else "noindex" }}">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="가는 날이 장날">
+<meta property="og:locale" content="ko_KR">
+<meta property="og:title" content="{{ page.title }}">
+<meta property="og:description" content="{{ page.description }}">
+<meta property="og:image" content="{{ page.image }}">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#181611">
+{% block base_href %}{% endblock %}
+<link rel="icon" href="{{ root }}static/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="{{ root }}static/icon-180.png">
+<link rel="manifest" href="{{ root }}static/app.webmanifest">
+<link rel="preload" href="{{ root }}static/fonts/numeral.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="{{ root }}static/fonts.css">
+<link rel="stylesheet" href="{{ root }}static/style.css">
+{% block ld %}{% endblock %}
+</head>
+<body data-cycle="{% block cycle %}{{ cycle }}{% endblock %}" class="{% block kind %}page{% endblock %}">
+<a class="skip" href="#main">본문으로</a>
+{% if g.sample %}
+<p class="sample" role="status">견본 데이터 — 실제 데이터 아님. 고을을 부른 횟수와 AI 답은 지어낸 것입니다. 장날과 걷는 길은 실제 공공데이터입니다.</p>
+{% endif %}
+{% if site.note %}
+<p class="sample">{{ site.note }}</p>
+{% endif %}
+<header class="top">
+  <a class="brand" href="{{ root or './' }}">가는 날이 장날</a>
+  <nav aria-label="둘러보기">
+    <a href="{{ root }}unnamed/">안 불린 고을</a>
+    <a href="{{ root }}cycle/{{ dates.cycle_of(site.today) }}/">장날표</a>
+    <a href="{{ root }}method/">세는 법</a>
+  </nav>
+</header>
+<main id="main">
+{% block notice %}{% if site.notice and site.notice.kind != "few" %}{% include "notice.html" %}{% endif %}{% endblock %}
+{% block main %}{% endblock %}
+</main>
+<footer class="foot">
+  <p class="foot-src">
+    출처: <a href="https://www.genrank.com/ko-kr">GenRank.com</a> ({{ wk }} 주 측정, API v2의 AI 답변 원문을 이 사이트가 직접 셈) ·
+    장날: <a href="{{ site.m.portal }}">공공데이터포털 {{ site.m.source }}</a> ({{ site.m.as_of }} 기준) ·
+    걷는 길: {% for x in site.w.sources %}<a href="{{ x.portal }}">{{ x.name }}</a>{{ ", " if not loop.last }}{% endfor %} ·
+    날씨: <a href="https://open-meteo.com/">Open-Meteo.com</a> (CC BY 4.0)
+  </p>
+  <p>AI가 부른 횟수는 품질이나 인기 순위가 아닙니다. 명절이나 궂은 날에는 장이 쉬거나 날짜가 바뀔 수 있으니 가기 전에 확인하세요.</p>
+  <p><a href="{{ root }}method/">세는 법과 한계</a> · <a href="{{ root }}q/">물어본 말 {{ site.qs|length }}가지</a> · <a href="{{ root }}e/">불린 이름 {{ site.names|length|comma }}개</a> · <a href="{{ root }}look/">일력 읽는 법</a>{% if site.repo_url %} · <a href="{{ site.repo_url }}">소스 코드</a>{% endif %}</p>
+</footer>
+<svg width="0" height="0" class="defs" aria-hidden="true"><defs><path id="arc" d="M17 60 A43 43 0 0 1 103 60"/></defs></svg>
+<div id="say" class="toast" role="status" aria-live="polite"></div>
+<script type="module" src="{{ root }}static/app.js"></script>
+</body>
+</html>

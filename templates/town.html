@@ -1,0 +1,164 @@
+{% extends "base.html" %}
+{% block kind %}town{% endblock %}
+{% block ld %}
+<script type="application/ld+json">{{ {
+  "@context": "https://schema.org",
+  "@type": "WebPage",
+  "name": page.title,
+  "url": page.canonical or None,
+  "inLanguage": "ko",
+  "description": page.description,
+  "about": {"@type": "Place", "name": full},
+  "isBasedOn": ["https://www.genrank.com", site.m.portal]
+}|j }}</script>
+{% endblock %}
+{% block main %}
+<article class="paper town" id="town" data-town="{{ t.id }}" data-label="{{ t.label }}"{% if t.id in site.center %} data-lat="{{ site.center[t.id][0] }}" data-lng="{{ site.center[t.id][1] }}"{% endif %}>
+  <header class="town-head">
+    <p class="town-full">{{ full }}</p>
+    <h1>{{ t.label }}</h1>
+    {{ p.stamp(s.called) }}
+    <p class="town-line">{{ tell.line(t.id) }}{% if tell.recent(t.id) %} {{ tell.recent(t.id) }}{% endif %}</p>
+    <p class="srcline">{{ wk }} 주 측정 · 출처 <a href="{{ GENRANK }}">GenRank.com</a> 답변 원문을 이 사이트가 셈{% if region %} · {{ p.src("r", region.slug, "GenRank.com " ~ region.name ~ " 지역 지수", "") }}{% endif %}</p>
+  </header>
+
+  {# ── 언제, 어느 장 ── #}
+  {% if fixed %}
+  <section class="plan" id="plan">
+    <h2>언제 갈까</h2>
+    <ul class="coming" id="coming" data-holidays="{{ holidays|join(' ') }}">
+      {% for c in coming %}
+      <li><button type="button" class="chip ink-{{ ink(c.date) }}" data-date="{{ c.date }}" aria-pressed="{{ 'true' if loop.first else 'false' }}"><b>{{ c.date.day }}</b><span>{{ c.date.month }}월 {{ c.date|wd }}</span></button></li>
+      {% endfor %}
+    </ul>
+    {% set c = coming[0] %}
+    <p class="plan-say" id="plan-say">{{ c.date|md }} {{ c.date|wd }}요일, {{ c.markets|map(attribute="name")|join(" · ") }}</p>
+    <p class="opts" id="which" role="radiogroup" aria-label="어느 장" hidden></p>
+    <p class="weather" id="weather" role="status">가는 날을 고르면 그날 날씨를 물어봅니다.</p>
+    {# 할 일은 하나로 모은다: 같이 갈 사람과 약속장을 만든다. 혼자 가는 사람에게는 길과 달력만 작게 #}
+    <p class="acts"><a class="btn go big" id="pair" href="{{ root }}meet/{{ c.markets[0].id }}/#{{ c.date }}">둘이 이 장날 가기</a></p>
+    <p class="alone">혼자 가면 <a id="route" href="{{ site.road_link(t, c.markets[0]) }}">길찾기</a>, <a id="gcal" href="{{ site.google_day(t, c) }}">내 달력에 넣기</a></p>
+  </section>
+
+  <section class="markets">
+    <h2>{{ t.label }}에 서는 5일장 {{ fixed|length }}곳</h2>
+    {% for m in fixed %}
+    <div class="market" data-id="{{ m.id }}" data-name="{{ m.name }}" data-call="{{ site.market_name(t, m) }}" data-days="{{ m.days|join(',') }}" data-since="{{ m.since or 9999 }}" data-address="{{ m.address }}"{% if m.lat %} data-lat="{{ m.lat }}" data-lng="{{ m.lng }}"{% endif %}>
+      <h3>{{ m.name }} <span class="when">{{ m.days|days }}</span></h3>
+      <p>{% if m.since %}{{ m.since }}년에 열었습니다. {% endif %}{% if m.shops %}점포 {{ m.shops }}곳. {% endif %}{% set goods = site.goods(m) %}{% if goods %}{{ goods|josa("을/를") }} 팝니다. {% endif %}{% if m.parking or m.toilet %}{{ "주차장" if m.parking }}{{ "과 " if m.parking and m.toilet }}{{ "화장실" if m.toilet }}이 있습니다.{% endif %}</p>
+      <p class="addr">{{ m.address|address }}</p>
+      <p class="links"><a href="{{ root }}meet/{{ m.id }}/">둘이 가기</a> <a href="https://map.naver.com/p/search/{{ site.market_name(t, m)|urlencode }}">네이버 지도</a> <a href="{{ root }}ics/{{ m.id }}.ics" download>달력 파일</a> <button type="button" class="circle" hidden aria-pressed="false">내 일력에 동그라미</button></p>
+    </div>
+    {% endfor %}
+    <p class="small">장날 출처: <a href="{{ site.m.portal }}">공공데이터포털 {{ site.m.source }}</a>, {{ site.m.as_of }} 기준. 명절이나 궂은 날에는 쉬거나 날짜가 바뀔 수 있습니다.</p>
+  </section>
+  {% else %}
+  <section class="markets">
+    <h2>{{ t.label }}에는 5일장이 없습니다</h2>
+    {% if daily %}
+    <p>날마다 여는 시장이 {{ daily|length }}곳 있습니다.</p>
+    <ul class="plain">{% for m in daily[:8] %}<li>{{ m.name }} <a href="https://map.naver.com/p/search/{{ site.market_name(t, m)|urlencode }}">네이버 지도</a></li>{% endfor %}</ul>
+    {% else %}
+    <p>공공데이터에 등록된 전통시장도 없습니다.</p>
+    {% endif %}
+    <p class="small">출처: <a href="{{ site.m.portal }}">공공데이터포털 {{ site.m.source }}</a>, {{ site.m.as_of }} 기준</p>
+  </section>
+  {% endif %}
+
+  {# ── 장 보고 나서 ── #}
+  {% if walks.walks or walks.sights %}
+  <section class="walks">
+    <h2>{{ "장 보고 걸을 길" if fixed else "걸을 길과 들를 곳" }}</h2>
+    <ul>
+      {% for w in walks.walks[:3] %}
+      <li><b>{{ w.name }}</b> <span class="when">{{ w.km }}km{% if w.time %}, {{ w.time }}{% endif %}</span>{% if w.start %}<br>{{ w.start }}에서 시작{% endif %}{% if w.course %}<br><span class="small">{{ w.course }}</span>{% endif %}</li>
+      {% endfor %}
+      {% for x in walks.sights[:4] %}
+      <li><b>{{ x.name }}</b>{% if x.about %}<br><span class="small">{{ x.about }}</span>{% endif %}</li>
+      {% endfor %}
+    </ul>
+    <p class="small">출처: {% for x in site.w.sources %}<a href="{{ x.portal }}">{{ x.name }}</a>{{ ", " if not loop.last }}{% endfor %}. 거리와 시간은 지자체가 적은 값입니다.</p>
+  </section>
+  {% endif %}
+
+  {# ── 부른 횟수의 근거 ── #}
+  <section class="proof">
+    {% if s.evidence %}
+    <h2>AI는 {{ t.label|josa("을/를") }} 이렇게 불렀습니다</h2>
+    <ul class="quotes">
+      {% for e in s.evidence %}
+      <li><q>{{ e.s }}</q><cite>{{ tell.model_name[e.m] }} · {{ p.src("q", e.q, "“" ~ site.qs[e.q].text ~ "” 답변 원문") }}</cite></li>
+      {% endfor %}
+    </ul>
+    <p class="small">부른 AI: {% for m in tell.models if s.by_model.get(m.id) %}{{ tell.model_name[m.id] }} {{ s.by_model[m.id] }}번{{ ", " if not loop.last }}{% endfor %}</p>
+    {% else %}
+    <h2>AI는 {{ t.label }} 대신 이곳들을 불렀습니다</h2>
+    <ul class="instead">
+      {% for q in asked %}
+      <li><a href="{{ root }}q/{{ q.slug }}/">“{{ q.text }}”</a>
+        <span>{% for o, n in q.towns.items() if towns[o].kind != "도시" %}{% if loop.index <= 5 %}{{ tell.label(o) }} {{ n }}{{ " · " if loop.index < 5 and not loop.last }}{% endif %}{% endfor %}</span>
+        {{ p.src("q", q.slug, "GenRank.com 답변 원문") }}</li>
+      {% endfor %}
+    </ul>
+    <p class="small">숫자는 AI {{ ai }} 가운데 그 고을을 부른 수입니다. 이런 질문 {{ g.pool.read }}가지를 모두 찾아봤습니다. <a href="{{ root }}q/">전체 질문</a></p>
+    {% endif %}
+    {% if names %}
+    <h3>답에 나온 {{ t.label }}의 이름</h3>
+    {{ p.names(names, 18) }}
+    {% endif %}
+    {% if s.vague %}<p class="small">‘{{ t.name }}’{{ "이라고" if site.has_tail(t.name) else "라고" }} 적힌 답 {{ s.vague }}건은 고을 얘기인지 분명하지 않아 세지 않았습니다. <a href="{{ root }}method/">왜 그런지</a></p>{% endif %}
+    {% if s.shared %}<p class="small">여러 고을에 걸치거나 이름이 같은 곳은 따로 적습니다: {% for w, n in s.shared.items() %}{{ p.called_name(w) }} {{ n }}번{{ ", " if not loop.last }}{% endfor %}</p>{% endif %}
+  </section>
+
+  {# ── 말을 바꿔 물었을 때 ── #}
+  {% if s.elsewhere and not s.called %}
+  <section class="proof more">
+    {% set asked_more = s.elsewhere|selectattr("asked")|list %}
+    {% set before = s.elsewhere|rejectattr("asked")|list %}
+    {% if asked_more %}
+    <h2>이렇게 물으면 {{ t.label|josa("이/가") }} 나옵니다</h2>
+    <ul class="instead">
+      {% for e in asked_more %}
+      <li>“{{ e.asked[0].text }}”
+        <span>{{ e.name }} · 최근 4주 {{ e.asked[0].n }}번</span>
+        {{ p.src("q", e.asked[0].slug, "GenRank.com 답변 원문") }}</li>
+      {% endfor %}
+    </ul>
+    <p class="small">위의 {{ g.pool.read }}가지에는 넣지 않은 질문이라 부른 횟수에 더하지 않았습니다.</p>
+    {% endif %}
+    {% if before %}
+    <h2>앞선 주에 불린 이름</h2>
+    <p>{{ tell.week_word }} 답변에는 없지만 최근 4주 안에 불린 {{ t.label }}의 이름입니다: {% for e in before %}{{ p.src("e", e.slug, e.name) }} {{ e.mentions_4w }}번{{ ", " if not loop.last }}{% endfor %}.</p>
+    {% endif %}
+  </section>
+  {% endif %}
+
+  {% if months %}
+  <section class="months" aria-label="{{ t.label }} 장날 달력">
+    {% for mo in months %}
+    <table class="month">
+      <caption>{{ mo.first.year }}년 {{ mo.first.month }}월</caption>
+      <thead><tr>{% for w in "일월화수목금토" %}<th scope="col">{{ w }}</th>{% endfor %}</tr></thead>
+      <tbody>
+      {% for week_cells in mo.cells|batch(7, None) %}
+      <tr>{% for x in week_cells %}<td{% if x %} class="ink-{{ x.ink }}{{ ' past' if x.past }}{{ ' on' if x.names }}"{% if x.names %} title="{{ x.names|join(' · ') }}"{% endif %}{% endif %}>{% if x %}{% if x.circle %}<svg viewBox="0 0 100 100" aria-hidden="true"><path d="{{ x.circle }}"/></svg>{% endif %}<span>{{ x.date.day }}</span>{% endif %}</td>{% endfor %}</tr>
+      {% endfor %}
+      </tbody>
+    </table>
+    {% endfor %}
+    <p class="small"><button type="button" class="link" id="print" hidden>이 장날표를 종이로 뽑기</button></p>
+  </section>
+  {% endif %}
+
+  {% if neighbors %}
+  <section class="nextdoor">
+    <h2>가까운 {{ "거의 안 불린" if site.scarce else "0번" }} 고을</h2>
+    <ul class="rows">
+      {% for n in neighbors %}
+      <li class="row"><a class="row-name" href="{{ root }}town/{{ n.id }}/">{{ n.label }}</a><span class="row-market">{{ n.next.markets|map(attribute="name")|join(" · ") }}</span><span class="row-more">직선 {{ n.km }}km</span><span class="row-count">{{ n.next.date.month }}/{{ n.next.date.day }}</span></li>
+      {% endfor %}
+    </ul>
+  </section>
+  {% endif %}
+</article>
+{% endblock %}

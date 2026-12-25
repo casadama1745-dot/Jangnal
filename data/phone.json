@@ -1,0 +1,86 @@
+{
+ "width": 360,
+ "fold": 640,
+ "measured": "2026-12-25",
+ "date": "2027-01-05",
+ "date_text": "1월 5일 화요일",
+ "town": "화순",
+ "markets": [
+  "능주전통시장",
+  "사평전통시장"
+ ],
+ "outside": 12,
+ "inside": 16,
+ "rows": [
+  {
+   "what": "날짜",
+   "says": "5",
+   "size": 166,
+   "top": 198,
+   "height": 133,
+   "bottom": 331,
+   "lines": 1,
+   "gap": 8
+  },
+  {
+   "what": "요일",
+   "says": "화요일",
+   "size": 22,
+   "top": 339,
+   "height": 24,
+   "bottom": 363,
+   "lines": 1,
+   "gap": 12
+  },
+  {
+   "what": "고을 이름",
+   "says": "화순",
+   "size": 46,
+   "top": 375,
+   "height": 48,
+   "bottom": 423,
+   "lines": 1,
+   "gap": 8
+  },
+  {
+   "what": "장 이름",
+   "says": "능주전통시장 / 사평전통시장",
+   "size": 18,
+   "top": 431,
+   "height": 56,
+   "bottom": 487,
+   "lines": 2,
+   "gap": 8
+  },
+  {
+   "what": "까닭 한 줄",
+   "says": "이번 주 답변 336건 어디에도 화순 이름이 없습니다.",
+   "size": 15,
+   "top": 495,
+   "height": 44,
+   "bottom": 539,
+   "lines": 1,
+   "gap": 12
+  },
+  {
+   "what": "‘이 장 보러 가기’",
+   "says": "이 장 보러 가기",
+   "size": 16,
+   "top": 551,
+   "height": 48,
+   "bottom": 599,
+   "lines": 1,
+   "gap": 41
+  }
+ ],
+ "button_bottom": 599,
+ "home_button_bottom": 592,
+ "days": 74,
+ "worst": 599,
+ "names": 379,
+ "longest": "곡성기차마을전통시장",
+ "image": [
+  1280,
+  1360
+ ]
+}

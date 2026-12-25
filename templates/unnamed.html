@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block kind %}unnamed{% endblock %}
+{% block notice %}{% endblock %}
+{% block ld %}
+<script type="application/ld+json">{{ {
+  "@context": "https://schema.org",
+  "@type": "Article",
+  "headline": page.title,
+  "url": page.canonical or None,
+  "inLanguage": "ko",
+  "description": page.description,
+  "isBasedOn": "https://www.genrank.com"
+}|j }}</script>
+{% endblock %}
+{% block main %}
+{% set list = facts.zero_with_market or (site.quiet|sort) %}
+<div class="intro">
+  <h1>AI {{ ai }}이 {{ site.quiet_word }} 고을</h1>
+  <p><span class="ph">부르지 않은 것은 AI의 빈칸이지</span> <span class="ph">고을의 빈칸이 아닙니다.</span> <span class="ph">거기에도 장은 섭니다.</span></p>
+</div>
+{% include "notice.html" %}
+{% include "facts.html" %}
+<section class="paper wallnames">
+  <h2>안 불릴수록 진하게 적었습니다</h2>
+  <p class="lead">시·군 {{ facts.total }}곳의 이름입니다. 작은 숫자가 {{ tell.week_word }}에 AI가 부른 횟수입니다.</p>
+  {{ p.wall() }}
+  <p class="srcline">{{ wk }} 주 측정 · 출처 <a href="{{ GENRANK }}">GenRank.com</a> 답변 원문을 이 사이트가 셈</p>
+</section>
+<section class="paper" id="list">
+  <h2>{{ site.quiet_word_passive }} 고을의 다음 장날</h2>
+  <ul class="rows">
+    {% for t in list %}
+    {% set c = site.next_days(t, 1)[0] %}
+    <li class="row"><a class="row-name" href="{{ root }}town/{{ t }}/">{{ tell.label(t) }}</a><span class="row-market">{{ c.markets|map(attribute="name")|join(" · ") }}</span><span class="row-more">{{ towns[t].sido }} · {{ site.day_words(t) }}{% if t in facts.month %}<b class="tag">4주 내내 0번</b>{% endif %}</span><span class="row-count">{{ c.date.month }}/{{ c.date.day }} {{ c.date|wd }}</span></li>
+    {% endfor %}
+  </ul>
+  <p class="srcline">장날 출처: <a href="{{ site.m.portal }}">공공데이터포털 {{ site.m.source }}</a>, {{ site.m.as_of }} 기준</p>
+</section>
+{% endblock %}

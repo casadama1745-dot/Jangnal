@@ -1,0 +1,112 @@
+{# 여러 화면이 함께 쓰는 부품 #}
+
+{% macro stamp(n) %}
+<svg class="stamp{{ ' none' if n == 0 }}" viewBox="0 0 120 120" role="img" aria-label="AI가 부른 횟수 {{ n }}번">
+<circle cx="60" cy="60" r="56"/><circle class="thin" cx="60" cy="60" r="51"/>
+<text class="ring"><textPath href="#arc" startOffset="50%">AI가 부른 횟수</textPath></text>
+<text class="num{{ ' digits' ~ (n|string|length) }}" x="60" y="{{ {1: 85, 2: 85, 3: 79}.get(n|string|length, 74) }}">{{ n }}</text>
+<text class="unit" x="60" y="103">번</text>
+</svg>
+{% endmacro %}
+
+{# 장 이름은 한 줄에 하나, 오른쪽 끝에 문 연 해. 가로 360px에서도 이름 가운데서 줄이 갈리지 않는다. 셋부터는 한 줄로 묶는다 #}
+{% macro markets(items) %}
+<ul class="pick-markets">
+{% for m in items[:2] %}
+<li><b>{{ m.name }}</b>{% if m.since %}<span>{{ m.since }}년부터</span>{% endif %}</li>
+{% endfor %}
+{% if items|length > 2 %}
+<li class="more">{{ items[2:]|map(attribute="name")|join(", ") }}도 함께 섭니다</li>
+{% endif %}
+</ul>
+{% endmacro %}
+
+{# 일력 한 장. 읽는 차례: 날짜 → 요일 → 고을과 횟수 → 장 이름 → 까닭 한 줄 → 할 일 → 출처 → 다음 장.
+   JS가 다음 날 페이지에서 이 덩어리를 떼어 와 밑에 깐다 #}
+{% macro sheet(d, pick, cycle, next, last) %}
+{% set holiday = holidays.get(d.isoformat()) %}
+<article class="sheet ink-{{ ink(d) }}" data-date="{{ d }}" data-cycle="{{ cycle }}" data-under="{{ next.day }}">
+  <p class="sheet-head"><b>{{ d.month }}월</b><span>{{ holiday or "" }}</span><b>{{ d.year }}</b></p>
+  <div class="face">
+    <p class="side">{{ lunar_text(d) }}</p>
+    <p class="numeral">{{ d.day }}</p>
+    <p class="side">{{ dates.SPOKEN[cycle] }} 장날</p>
+  </div>
+  <p class="weekday"><span>{{ d|wd }}요일</span></p>
+  <div class="pick" data-town="{{ pick.id }}">
+    <p class="pick-name{{ ' long' if pick.label|length > 4 }}"><a href="{{ root }}town/{{ pick.id }}/?d={{ d }}">{{ pick.label }}</a></p>
+    {% if pick.called is not none %}{{ stamp(pick.called) }}{% endif %}
+    {{ markets(pick.markets) }}
+    <p class="pick-line">{{ pick.line }}</p>
+  </div>
+  <p class="acts">
+    <a class="btn go" href="{{ root }}town/{{ pick.id }}/?d={{ d }}">이 장 보러 가기</a>
+    <a class="btn line pair" href="{{ root }}{{ pick.meet }}">둘이 이 장날 가기</a>
+    <button class="btn line other" type="button" hidden>다른 고을</button>
+  </p>
+  {% if d.day == 31 %}
+  <p class="note31">31일 장은 시장마다 다릅니다. 쉬고 다음 날 1일에 서는 곳도 있으니 확인하고 가세요.</p>
+  {% endif %}
+  {% if pick.proof %}
+  <p class="press">AI 답변 {{ wk }} 주 측정 · 출처 <a href="{{ GENRANK }}/q/{{ pick.proof.slug }}">GenRank.com “{{ pick.proof.text }}” 답변 원문</a></p>
+  {% else %}
+  <p class="press">장날 출처 <a href="{{ site.m.portal }}">공공데이터포털 {{ site.m.source }}</a>, {{ site.m.as_of }} 기준</p>
+  {% endif %}
+  {% if d < last %}
+  <a class="tear" rel="next" href="{{ root }}day/{{ next }}/"><span>종이를 뜯어 다음 장</span><b>{{ next.day }}일 {{ next|wd }}요일</b></a>
+  {% else %}
+  <p class="tear end">여기까지 인쇄해 두었습니다</p>
+  {% endif %}
+</article>
+{% endmacro %}
+
+{% macro row(r) %}
+<li class="row" data-town="{{ r.id }}" data-lat="{{ r.spot[0] if r.spot }}" data-lng="{{ r.spot[1] if r.spot }}" data-called="{{ r.called if r.called is not none }}" data-line="{{ r.line }}">
+  <a class="row-name" href="{{ root }}town/{{ r.id }}/">{{ r.label }}</a>
+  <span class="row-market">{% for m in r.markets %}<span data-since="{{ m.since or '' }}">{{ m.name }}</span>{{ " · " if not loop.last }}{% endfor %}</span>
+  <span class="row-more">{{ r.sido }}{% if r.since %} · {{ r.since }}년부터{% endif %}<span class="km"></span>{% if r.month %}<b class="tag">4주 내내 0번</b>{% endif %}{% if r.way %}<span class="way">이렇게 물으면 나옴: “{{ r.way.ask.text }}”</span>{% endif %}</span>
+  <a class="row-meet" href="{{ root }}{{ r.meet }}" hidden>둘이 이 장날 가기</a>
+  {% if r.called is not none %}{{ count(r) }}{% endif %}
+</li>
+{% endmacro %}
+
+{# 횟수를 누르면 그 숫자의 근거인 GenRank.com 질문 화면이 열린다 #}
+{% macro count(r) %}
+<a class="row-count{{ ' none' if r.called == 0 }}" href="{{ GENRANK }}/q/{{ r.proof.slug }}" title="GenRank.com “{{ r.proof.text }}” 답변 원문">{{ r.called }}번</a>
+{%- endmacro %}
+
+{# GenRank.com 원문으로 가는 링크 #}
+{% macro src(kind, slug, text, cls="gr") %}
+<a class="{{ cls }}" href="{{ GENRANK }}/{{ kind }}/{{ slug }}">{{ text }}</a>
+{%- endmacro %}
+
+{# 답에 나온 이름(명소·브랜드). 누르면 어느 질문에서 불렸고 어느 장날과 이어지는지 나온다 #}
+{% macro names(items, more=24) %}
+<ul class="called">
+{% for x, n in items[:more] %}<li><a href="{{ root }}e/{{ x.slug }}/">{{ x.name }}</a><span>{{ n }}</span></li>{% endfor %}
+</ul>
+{% if items|length > more %}
+<details class="rest"><summary>{{ items|length - more }}개 더 보기</summary>
+<ul class="called">
+{% for x, n in items[more:] %}<li><a href="{{ root }}e/{{ x.slug }}/">{{ x.name }}</a><span>{{ n }}</span></li>{% endfor %}
+</ul>
+</details>
+{% endif %}
+{% endmacro %}
+
+{# 이름. 이름 화면이 있으면 그리로 잇는다 #}
+{% macro called_name(word) %}{% if word in site.name_slug %}<a href="{{ root }}e/{{ site.name_slug[word] }}/">{{ word }}</a>{% else %}{{ word }}{% endif %}{% endmacro %}
+
+{# 이어지는 장날 한 줄: 고을, 장 이름, 날짜. 날짜를 누르면 그날로 고을 화면이 열린다 #}
+{% macro market_day(x) %}
+<li class="row"><a class="row-name" href="{{ root }}town/{{ x.id }}/">{{ x.label }}</a><span class="row-market">{{ x.markets|map(attribute="name")|join(" · ") }}</span><span class="row-more">{% if x.km %}직선 {{ x.km }}km · {% endif %}{% if x.called == 0 %}<b class="tag">{{ tell.week_word }} 0번</b>{% elif x.called is not none %}{{ tell.week_word }} {{ x.called }}번{% endif %}</span><a class="row-count" href="{{ root }}town/{{ x.id }}/?d={{ x.date }}">{{ x.date.month }}/{{ x.date.day }} {{ x.date|wd }}</a></li>
+{% endmacro %}
+
+{% macro wall() %}
+<p class="names">
+{% for t in site.goeul|sort(attribute="name") %}
+{% set n = stat[t.id].called %}
+<a class="n{{ site.boldness(n) }}" href="{{ root }}town/{{ t.id }}/">{{ t.label }}<sup>{{ n }}</sup></a>
+{% endfor %}
+</p>
+{% endmacro %}

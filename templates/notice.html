@@ -1,0 +1,6 @@
+{# 보통이 아닌 주에만 나온다. 셋을 따로 말한다: 셀 답변이 한 건도 없는 주(none), 새 측정을 못 옮김(late), 0번 고을이 적은 주(few) #}
+{% if site.notice %}
+<section class="notice {{ site.notice.kind }}" role="status">
+  <p><b>{{ site.notice.head }}</b> {{ site.notice.body }}{% if site.notice.kind != "few" %} <a href="{{ root }}unnamed/">그때 센 결과</a>{% endif %}</p>
+</section>
+{% endif %}

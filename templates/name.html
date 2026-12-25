@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+{% block kind %}name{% endblock %}
+{% block ld %}
+<script type="application/ld+json">{{ {
+  "@context": "https://schema.org",
+  "@type": "WebPage",
+  "name": page.title,
+  "url": page.canonical or None,
+  "inLanguage": "ko",
+  "description": page.description,
+  "about": {"@type": "Place", "name": x.name},
+  "isBasedOn": [GENRANK ~ "/e/" ~ x.slug, site.m.portal]
+}|j }}</script>
+{% endblock %}
+{% block main %}
+<article class="paper named">
+  <header class="name-head">
+    <p class="crumb"><a href="{{ root }}e/">불린 이름</a> · {% for t in x.towns %}<a href="{{ root }}town/{{ t }}/">{{ tell.label(t) }}</a>{{ ", " if not loop.last }}{% endfor %}</p>
+    <h1>{{ x.name }}</h1>
+    {{ p.stamp(x.n) }}
+    <p class="town-line">{{ tell.week_word }} AI 답변 {{ g.pool.answers|comma }}건 가운데 {{ x.n }}건이 이 이름을 댔습니다. {{ place }}</p>
+  </header>
+
+  <section>
+    <h2>{% if coming %}같은 고을 {{ tell.label(own[0]) }}에 서는 장{% elif own %}{{ x.name|josa("이/가") }} 걸친 고을에 서는 장{% else %}가장 가까운 5일장{% endif %}</h2>
+    {% if coming %}
+    {# 고을이 하나면 그 고을 장날을 날짜로 늘어놓는다. 누르면 그날이 골라진 고을 화면이 열린다 #}
+    <ul class="coming">
+      {% for c in coming %}<li><a class="chip ink-{{ ink(c.date) }}" href="{{ root }}town/{{ own[0] }}/?d={{ c.date }}" title="{{ c.markets|map(attribute="name")|join(" · ") }}"><b>{{ c.date.day }}</b><span>{{ c.date.month }}월 {{ c.date|wd }}</span></a></li>{% endfor %}
+    </ul>
+    <p class="plan-say">{{ days[0].date|md }} {{ days[0].date|wd }}요일, {{ days[0].markets|map(attribute="name")|join(" · ") }}</p>
+    {% else %}
+    {% if not own %}<p>{{ tell.label(x.towns[0]) }}에는 5일장이 없습니다. 가까운 고을에 서는 장입니다.</p>{% endif %}
+    <ul class="rows">
+      {% for y in days %}{{ p.market_day(y) }}{% endfor %}
+    </ul>
+    {% endif %}
+    {% if days %}
+    <p class="acts"><a class="btn go" href="{{ root }}town/{{ days[0].id }}/?d={{ days[0].date }}">{{ days[0].label }} 장 보러 가기</a> <a class="btn line" href="{{ root }}{{ days[0].meet }}">둘이 이 장날 가기</a></p>
+    {% endif %}
+  </section>
+
+  <section>
+    <h2>어느 질문에서 불렸나</h2>
+    {% macro said(q, who) %}<li><a href="{{ root }}q/{{ q.slug }}/">“{{ q.text }}”</a> <span>{{ who|join(", ") }}의 답 {{ p.src("q", q.slug, "원문") }}</span></li>{% endmacro %}
+    <ul class="instead tight">{% for q, who in asked[:5] %}{{ said(q, who) }}{% endfor %}</ul>
+    {% if asked|length > 5 %}
+    <details class="rest"><summary>질문 {{ asked|length - 5 }}개 더 보기</summary><ul class="instead tight">{% for q, who in asked[5:] %}{{ said(q, who) }}{% endfor %}</ul></details>
+    {% endif %}
+    <p class="small">원문은 GenRank.com이 공개한 답변입니다.</p>
+  </section>
+
+  {% if quiet %}
+  <section>
+    <h2>가까운 0번 고을의 장</h2>
+    <p>{{ x.name|josa("은/는") }} {{ x.n }}번 불렸지만, 이 고을들은 {{ tell.week_word }}에 이름이 한 번도 안 나왔습니다.</p>
+    <ul class="rows">
+      {% for y in quiet %}{{ p.market_day(y) }}{% endfor %}
+    </ul>
+  </section>
+  {% endif %}
+
+  {% if siblings %}
+  <section>
+    <h2>{{ tell.label(x.towns[0]) }}에서 불린 다른 이름</h2>
+    {{ p.names(siblings, 16) }}
+  </section>
+  {% endif %}
+  <p class="srcline">{{ wk }} 주 측정 · 출처 {{ p.src("e", x.slug, "GenRank.com " ~ x.name, "") }} · 장날 출처 <a href="{{ site.m.portal }}">공공데이터포털 {{ site.m.source }}</a> · <a href="{{ root }}method/">세는 법</a></p>
+</article>
+{% endblock %}

@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block kind %}cyclepage{% endblock %}
+{% block main %}
+<nav class="cyclelinks tabs" aria-label="장날 묶음">
+  {% for k in CYCLES %}<a data-cycle="{{ k }}" href="{{ root }}cycle/{{ k }}/"{% if k == cycle %} aria-current="page"{% endif %}>{{ dates.days_text(CYCLES[k]|list) }}</a>{% endfor %}
+</nav>
+<article class="paper">
+  <h1>{{ words }}장, 전국 {{ n }}곳</h1>
+  <p class="lead">다가오는 장날은 {% for d in coming %}<a href="{{ root }}day/{{ d }}/" class="ink-{{ ink(d) }}">{{ d.month }}/{{ d.day }}({{ d|wd }})</a>{{ ", " if not loop.last }}{% endfor %}입니다.</p>
+  <p>{% if site.quiet %}굵은 이름은 AI {{ ai }}이 {{ site.quiet_word }} 고을입니다. {% endif %}오른쪽 숫자는 {{ wk }} 주에 <a href="{{ root }}q/">갈 곳을 묻는 말 {{ g.pool.read }}가지</a>에 답하면서 그 고을을 부른 횟수이고, 누르면 근거가 되는 답변 원문이 열립니다. 출처: <a href="{{ GENRANK }}">GenRank.com</a></p>
+  {% if cycle == "1-6" %}<p class="note31">31일은 시장마다 다릅니다. 그날 서는 곳도, 다음 날인 1일로 넘기는 곳도 있습니다.</p>{% endif %}
+  {% for sido, rows in groups %}
+  <section class="sido">
+    <h2>{{ sido }}</h2>
+    <ul class="rows">
+      {% for r in rows %}
+      <li class="row{{ ' strong' if r.quiet }}"><a class="row-name" href="{{ root }}town/{{ r.id }}/">{{ r.label }}</a><span class="row-market">{% for m in r.markets %}{{ m.name }}{{ " · " if not loop.last }}{% endfor %}</span>{{ p.count(r) }}</li>
+      {% endfor %}
+    </ul>
+  </section>
+  {% endfor %}
+  <p class="srcline">장날 출처: <a href="{{ site.m.portal }}">공공데이터포털 {{ site.m.source }}</a>, {{ site.m.as_of }} 기준</p>
+</article>
+{% endblock %}

@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block kind %}category{% endblock %}
+{% block main %}
+<article class="paper">
+  <p class="crumb"><a href="{{ root }}q/">물어본 말</a></p>
+  <h1>{{ name|josa("을/를") }} 물었을 때</h1>
+  <p class="lead">질문 {{ qs|length }}개에 AI {{ ai }}이 부른 고을은 {{ total|length }}곳, 안 부른 고을은 {{ missing|length }}곳입니다. {{ p.src("c", key, "GenRank.com " ~ name ~ " 순위") }}</p>
+  <h2>부른 고을</h2>
+  <ul class="called">
+    {% for t, n in total %}<li><a href="{{ root }}town/{{ t }}/">{{ tell.label(t) }}</a><span>{{ n }}</span></li>{% endfor %}
+  </ul>
+  <h2>안 부른 고을</h2>
+  <p class="names small-names">{% for t in missing %}<a class="n0" href="{{ root }}town/{{ t }}/">{{ tell.label(t) }}</a> {% endfor %}</p>
+  {% if names %}
+  <h2>답에 나온 이름</h2>
+  {{ p.names(names, 30) }}
+  {% endif %}
+  <h2>물어본 말</h2>
+  <ul class="plain">{% for q in qs %}<li><a href="{{ root }}q/{{ q.slug }}/">“{{ q.text }}”</a></li>{% endfor %}</ul>
+  <p class="srcline">{{ wk }} 주 측정 · 출처 <a href="{{ GENRANK }}">GenRank.com</a> 답변 원문을 이 사이트가 셈 · <a href="{{ root }}method/">세는 법</a></p>
+</article>
+{% endblock %}
