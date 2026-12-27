@@ -16,11 +16,13 @@ AI가 무엇을 추천했는지 보여 주는 서비스는 많습니다. 이 일
 <!-- 이번 주: build.py가 채운다 -->
 **써 보기** https://casadama1745-dot.github.io/Jangnal/
 
-## 이번 주에 세어 보니 (2026-12-20 주 측정)
+## 12월 20일 주에 세어 보니 (2026-12-20 주 측정)
 
 AI 여섯(ChatGPT, Gemini, Claude, 네이버 AI 브리핑, 네이버 AI탭, 구글 AI 개요)에게 갈 곳을 물은 말 56가지, 답변 336건에서 전국 시·군 159곳의 이름을 셌습니다. 출처: [GenRank.com](https://www.genrank.com/ko-kr)
 
-- **21곳은 이번 주에 한 번도 안 불렸습니다(0번).** 그 가운데 19곳에 5일장 50곳이 섭니다: [양구](https://casadama1745-dot.github.io/Jangnal/town/yanggu/), [금산](https://casadama1745-dot.github.io/Jangnal/town/geumsan/), [익산](https://casadama1745-dot.github.io/Jangnal/town/iksan/), [김제](https://casadama1745-dot.github.io/Jangnal/town/gimje/), [완주](https://casadama1745-dot.github.io/Jangnal/town/wanju/), [진안](https://casadama1745-dot.github.io/Jangnal/town/jinan/), [장수](https://casadama1745-dot.github.io/Jangnal/town/jangsu/), [임실](https://casadama1745-dot.github.io/Jangnal/town/imsil/), [광양](https://casadama1745-dot.github.io/Jangnal/town/gwangyang/), [곡성](https://casadama1745-dot.github.io/Jangnal/town/gokseong/), [화순](https://casadama1745-dot.github.io/Jangnal/town/hwasun/), [강진](https://casadama1745-dot.github.io/Jangnal/town/gangjin/), [진도](https://casadama1745-dot.github.io/Jangnal/town/jindo/), [영천](https://casadama1745-dot.github.io/Jangnal/town/yeongcheon/), [문경](https://casadama1745-dot.github.io/Jangnal/town/mungyeong/), [경산](https://casadama1745-dot.github.io/Jangnal/town/gyeongsan/), [성주](https://casadama1745-dot.github.io/Jangnal/town/seongju/), [예천](https://casadama1745-dot.github.io/Jangnal/town/yecheon/), [경남 고성](https://casadama1745-dot.github.io/Jangnal/town/goseong-gn/)
+> **새 측정을 아직 못 옮겼습니다.** 새 측정이 아직 끝나지 않았습니다. 지금 보이는 횟수는 12월 20일 주에 센 것이고, 장날은 그대로입니다. 내일 새벽에 다시 읽습니다.
+
+- **21곳은 12월 20일 주에 한 번도 안 불렸습니다(0번).** 그 가운데 19곳에 5일장 50곳이 섭니다: [양구](https://casadama1745-dot.github.io/Jangnal/town/yanggu/), [금산](https://casadama1745-dot.github.io/Jangnal/town/geumsan/), [익산](https://casadama1745-dot.github.io/Jangnal/town/iksan/), [김제](https://casadama1745-dot.github.io/Jangnal/town/gimje/), [완주](https://casadama1745-dot.github.io/Jangnal/town/wanju/), [진안](https://casadama1745-dot.github.io/Jangnal/town/jinan/), [장수](https://casadama1745-dot.github.io/Jangnal/town/jangsu/), [임실](https://casadama1745-dot.github.io/Jangnal/town/imsil/), [광양](https://casadama1745-dot.github.io/Jangnal/town/gwangyang/), [곡성](https://casadama1745-dot.github.io/Jangnal/town/gokseong/), [화순](https://casadama1745-dot.github.io/Jangnal/town/hwasun/), [강진](https://casadama1745-dot.github.io/Jangnal/town/gangjin/), [진도](https://casadama1745-dot.github.io/Jangnal/town/jindo/), [영천](https://casadama1745-dot.github.io/Jangnal/town/yeongcheon/), [문경](https://casadama1745-dot.github.io/Jangnal/town/mungyeong/), [경산](https://casadama1745-dot.github.io/Jangnal/town/gyeongsan/), [성주](https://casadama1745-dot.github.io/Jangnal/town/seongju/), [예천](https://casadama1745-dot.github.io/Jangnal/town/yecheon/), [경남 고성](https://casadama1745-dot.github.io/Jangnal/town/goseong-gn/)
 - **AI가 5일장을 말한 답은 336건 가운데 2건뿐입니다.** 전국에 서는 5일장은 379곳입니다. 말한 것은 [“구경하기 좋은 전통시장 추천해 줘”](https://www.genrank.com/ko-kr/q/shopping-best-general-4)에 답한 Claude, 구글 AI 개요
 - **그 21곳 가운데 7곳은 4주 내내 0번입니다:** [구리](https://casadama1745-dot.github.io/Jangnal/town/guri/), [계룡](https://casadama1745-dot.github.io/Jangnal/town/gyeryong/), [금산](https://casadama1745-dot.github.io/Jangnal/town/geumsan/), [광양](https://casadama1745-dot.github.io/Jangnal/town/gwangyang/), [진도](https://casadama1745-dot.github.io/Jangnal/town/jindo/), [성주](https://casadama1745-dot.github.io/Jangnal/town/seongju/), [예천](https://casadama1745-dot.github.io/Jangnal/town/yecheon/). 최근 4주 답변에서 뽑힌 이름 3,766개에도 없습니다
 - **덕유산은 16번 불렸는데, 거기 걸친 [장수](https://casadama1745-dot.github.io/Jangnal/town/jangsu/)는 0번입니다.**
@@ -28,20 +30,20 @@ AI 여섯(ChatGPT, Gemini, Claude, 네이버 AI 브리핑, 네이버 AI탭, 구�
 - **문 연 지 100년 넘은 장 43곳 가운데 6곳이 그 21곳에 있습니다.** 가장 오래된 곳은 1887년에 연 성주시장
 - **그 21곳 가운데 5곳은 말을 바꿔 물으면 나옵니다:** [문경](https://casadama1745-dot.github.io/Jangnal/town/mungyeong/)([“마음 수련하러 가기 좋은 프로그램 뭐 있어?”](https://www.genrank.com/ko-kr/q/spiritual-best-general)), [성주](https://casadama1745-dot.github.io/Jangnal/town/seongju/)([“수상 스포츠를 즐기기 가장 좋은 곳은?”](https://www.genrank.com/ko-kr/q/places-water-sports-ko)), [익산](https://casadama1745-dot.github.io/Jangnal/town/iksan/)([“국내 유네스코 세계유산 중에 가볼 만한 곳 추천해 줘”](https://www.genrank.com/ko-kr/q/travel-unesco-best-general)), [김제](https://casadama1745-dot.github.io/Jangnal/town/gimje/)([“스포츠와 레저를 즐기기 가장 좋은 곳은?”](https://www.genrank.com/ko-kr/q/destinations-sports-recreation-ko)), [영천](https://casadama1745-dot.github.io/Jangnal/town/yeongcheon/)([“스포츠와 레저를 즐기기 가장 좋은 곳은?”](https://www.genrank.com/ko-kr/q/destinations-sports-recreation-ko))
 - **많이 불린 다섯 고을이 전체의 20%를 가져갔습니다:** [제주](https://casadama1745-dot.github.io/Jangnal/town/jeju/) 93번, [경주](https://casadama1745-dot.github.io/Jangnal/town/gyeongju/) 50번, [강릉](https://casadama1745-dot.github.io/Jangnal/town/gangneung/) 43번, [용인](https://casadama1745-dot.github.io/Jangnal/town/yongin/) 40번, [포천](https://casadama1745-dot.github.io/Jangnal/town/pocheon/) 37번
-- **늘 나오는 이름 옆에도 장이 섭니다:** [설악산](https://casadama1745-dot.github.io/Jangnal/e/%EC%84%A4%EC%95%85%EC%82%B0/) 30번 → [인제](https://casadama1745-dot.github.io/Jangnal/town/inje/) 원통시장 12/27, [한라산](https://casadama1745-dot.github.io/Jangnal/e/%ED%95%9C%EB%9D%BC%EC%82%B0/) 21번 → [서귀포](https://casadama1745-dot.github.io/Jangnal/town/seogwipo/) 표선오일시장 12/27, [북한산](https://casadama1745-dot.github.io/Jangnal/e/%EB%B6%81%ED%95%9C%EC%82%B0/) 17번 → [고양](https://casadama1745-dot.github.io/Jangnal/town/goyang/) 능곡시장 12/27, [불국사](https://casadama1745-dot.github.io/Jangnal/e/%EB%B6%88%EA%B5%AD%EC%82%AC/) 17번 → [경주](https://casadama1745-dot.github.io/Jangnal/town/gyeongju/) 경주중앙시장 12/27, [지리산](https://casadama1745-dot.github.io/Jangnal/e/%EC%A7%80%EB%A6%AC%EC%82%B0/) 17번 → [함양](https://casadama1745-dot.github.io/Jangnal/town/hamyang/) 지리산함양시장 12/27
+- **늘 나오는 이름 옆에도 장이 섭니다:** [설악산](https://casadama1745-dot.github.io/Jangnal/e/%EC%84%A4%EC%95%85%EC%82%B0/) 30번 → [인제](https://casadama1745-dot.github.io/Jangnal/town/inje/) 기린전통시장 12/28, [한라산](https://casadama1745-dot.github.io/Jangnal/e/%ED%95%9C%EB%9D%BC%EC%82%B0/) 21번 → [서귀포](https://casadama1745-dot.github.io/Jangnal/town/seogwipo/) 고성오일시장 12/29, [북한산](https://casadama1745-dot.github.io/Jangnal/e/%EB%B6%81%ED%95%9C%EC%82%B0/) 17번 → [고양](https://casadama1745-dot.github.io/Jangnal/town/goyang/) 능곡시장 1/2, [불국사](https://casadama1745-dot.github.io/Jangnal/e/%EB%B6%88%EA%B5%AD%EC%82%AC/) 17번 → [경주](https://casadama1745-dot.github.io/Jangnal/town/gyeongju/) 외동시장 12/28, [지리산](https://casadama1745-dot.github.io/Jangnal/e/%EC%A7%80%EB%A6%AC%EC%82%B0/) 17번 → [함양](https://casadama1745-dot.github.io/Jangnal/town/hamyang/) 지리산함양시장 1/2
 
-### 1월 2일 토요일, 이번 주에 한 번도 안 불린 고을에 서는 장
+### 1월 2일 토요일, 12월 20일 주에 한 번도 안 불린 고을에 서는 장
 
 | 고을 | AI가 부른 횟수 | 장 | 한 줄 |
 |---|---|---|---|
-| [진도](https://casadama1745-dot.github.io/Jangnal/town/jindo/) (전남) | 0번 | 진도읍조금시장 | 이번 주 답변 336건 어디에도 진도 이름이 없습니다. 4주 내내 0번입니다. |
-| [성주](https://casadama1745-dot.github.io/Jangnal/town/seongju/) (경북) | 0번 | 성주시장 | 이번 주 답변 336건 어디에도 성주 이름이 없습니다. 4주 내내 0번입니다. |
-| [예천](https://casadama1745-dot.github.io/Jangnal/town/yecheon/) (경북) | 0번 | 예천중앙시장 | 이번 주에 가까운 단양은 18번 불렸는데, 예천은 4주 내내 0번입니다. |
-| [김제](https://casadama1745-dot.github.io/Jangnal/town/gimje/) (전북) | 0번 | 김제전통시장 | 이번 주에 옆 전주는 32번 불렸는데, 김제는 0번입니다. |
-| [화순](https://casadama1745-dot.github.io/Jangnal/town/hwasun/) (전남) | 0번 | 동복전통시장 | 이번 주 답변 336건 어디에도 화순 이름이 없습니다. |
-| [장수](https://casadama1745-dot.github.io/Jangnal/town/jangsu/) (전북) | 0번 | 산서시장 | 이번 주에 덕유산은 16번 불렸는데, 거기 걸친 장수는 0번입니다. |
-| [경남 고성](https://casadama1745-dot.github.io/Jangnal/town/goseong-gn/) (경남) | 0번 | 영오시장 | 이번 주에 옆 통영은 20번 불렸는데, 경남 고성은 0번입니다. |
-| [영천](https://casadama1745-dot.github.io/Jangnal/town/yeongcheon/) (경북) | 0번 | 영천공설시장 | 이번 주에 가까운 경주는 50번 불렸는데, 영천은 0번입니다. |
+| [진도](https://casadama1745-dot.github.io/Jangnal/town/jindo/) (전남) | 0번 | 진도읍조금시장 | 12월 20일 주 답변 336건 어디에도 진도 이름이 없습니다. 4주 내내 0번입니다. |
+| [성주](https://casadama1745-dot.github.io/Jangnal/town/seongju/) (경북) | 0번 | 성주시장 | 12월 20일 주 답변 336건 어디에도 성주 이름이 없습니다. 4주 내내 0번입니다. |
+| [예천](https://casadama1745-dot.github.io/Jangnal/town/yecheon/) (경북) | 0번 | 예천중앙시장 | 12월 20일 주에 가까운 단양은 18번 불렸는데, 예천은 4주 내내 0번입니다. |
+| [김제](https://casadama1745-dot.github.io/Jangnal/town/gimje/) (전북) | 0번 | 김제전통시장 | 12월 20일 주에 옆 전주는 32번 불렸는데, 김제는 0번입니다. |
+| [화순](https://casadama1745-dot.github.io/Jangnal/town/hwasun/) (전남) | 0번 | 동복전통시장 | 12월 20일 주 답변 336건 어디에도 화순 이름이 없습니다. |
+| [장수](https://casadama1745-dot.github.io/Jangnal/town/jangsu/) (전북) | 0번 | 산서시장 | 12월 20일 주에 덕유산은 16번 불렸는데, 거기 걸친 장수는 0번입니다. |
+| [경남 고성](https://casadama1745-dot.github.io/Jangnal/town/goseong-gn/) (경남) | 0번 | 영오시장 | 12월 20일 주에 옆 통영은 20번 불렸는데, 경남 고성은 0번입니다. |
+| [영천](https://casadama1745-dot.github.io/Jangnal/town/yeongcheon/) (경북) | 0번 | 영천공설시장 | 12월 20일 주에 가까운 경주는 50번 불렸는데, 영천은 0번입니다. |
 
 <details><summary>글에 옮겨 쓸 때 (그대로 복사)</summary>
 
