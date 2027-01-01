@@ -225,12 +225,12 @@ python -m http.server 8000 --directory docs
 - 올리기 전에도 `python test.py`가 `/jangnal/`처럼 저장소 이름이 붙은 주소로 작은 웹 서버를 띄워 같은 것을 확인합니다. 일부러 noindex를 넣거나 robots.txt로 막아, 막힌 것을 찾아내는지도 봅니다.
 
 <!-- 배포 확인: tools/check_deploy.py가 연 결과 -->
-**2027-01-01 06:22에 https://casadama1745-dot.github.io/Jangnal/ 을 연 결과**
+**2027-01-02 06:41에 https://casadama1745-dot.github.io/Jangnal/ 을 연 결과**
 
 | 쪽 | 주소 | HTTP |
 |---|---|---|
 | 홈 | https://casadama1745-dot.github.io/Jangnal/ | 200 |
-| 날짜 | https://casadama1745-dot.github.io/Jangnal/day/2027-01-01/ | 200 |
+| 날짜 | https://casadama1745-dot.github.io/Jangnal/day/2027-01-02/ | 200 |
 | 고을 | https://casadama1745-dot.github.io/Jangnal/town/gangjin/ | 200 |
 | 약속장 | https://casadama1745-dot.github.io/Jangnal/meet/gangjin-daceb6/ | 200 |
 | 이름 | https://casadama1745-dot.github.io/Jangnal/e/%ED%95%B4%EC%9A%B4%EB%8C%80/ | 200 |
